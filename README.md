@@ -195,6 +195,8 @@ that batch under **Unattributed (missed saves)** rather than assuming they all
 happened in the last location. An explicit manual section/boss label applies
 to the batch instead. With no boss override, entries show just the section
 name. A boss name appears beside the section only when one was assigned.
+The row containing the most recently recorded death is bold and marked with 📍.
+The marker moves when a new death is recorded, rather than when you travel.
 
 The history keeps a high-water mark of the game's numbered deaths, so retrying,
 restarting, or restoring an older save does not duplicate previously recorded

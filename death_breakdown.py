@@ -163,21 +163,38 @@ class DeathBreakdown:
             "**Section / boss**",
         ]
         rows = self.groups()
+        latest = (self.entries[-1]["section"], self.entries[-1]["boss"]) if self.entries else None
+
+        def format_row(group, total):
+            section, boss = group
+            label = _escape(section)
+            if boss:
+                label += f" · {_escape(boss)}"
+            if group == latest:
+                return f"📍 **{label}: {total}**"
+            return f"• {label}: **{total}**"
+
+        latest_row = next((format_row(group, total) for group, total in rows if group == latest), "")
+        latest_shown = False
         note = ""
         if self.current_count < self.high_water:
             note = f"\n\nSave rollback detected; history retains deaths through {self.high_water}."
         if not rows:
             lines.append("No new deaths recorded yet.")
-        for index, ((section, boss), total) in enumerate(rows):
-            label = _escape(section)
-            if boss:
-                label += f" · {_escape(boss)}"
-            row = f"• {label}: **{total}**"
-            # Reserve room for an aggregate of any omitted rows and the note.
-            if limit is not None and len("\n".join(lines + [row])) + len(note) + 150 > limit:
+        for index, (group, total) in enumerate(rows):
+            row = format_row(group, total)
+            # Keep the latest-death row visible even if lower-count groups
+            # must be summarized to fit Discord's message limit.
+            reserve_latest = len(latest_row) + 1 if not latest_shown and group != latest else 0
+            if limit is not None and len("\n".join(lines + [row])) + len(note) + 150 + reserve_latest > limit:
                 remaining = rows[index:]
-                lines.append(f"• Other groups: **{sum(value for _, value in remaining)}** deaths across {len(remaining)} groups.")
-                lines.append("Full breakdown: run python3 lop_bot.py --breakdown locally.")
+                if not latest_shown and latest_row:
+                    lines.append(latest_row)
+                    remaining = [(key, value) for key, value in remaining if key != latest]
+                if remaining:
+                    lines.append(f"• Other groups: **{sum(value for _, value in remaining)}** deaths across {len(remaining)} groups.")
+                    lines.append("Full breakdown: run python3 lop_bot.py --breakdown locally.")
                 break
             lines.append(row)
+            latest_shown = latest_shown or group == latest
         return "\n".join(lines) + note
