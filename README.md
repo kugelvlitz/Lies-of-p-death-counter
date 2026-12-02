@@ -193,8 +193,8 @@ total at feature activation is shown as **earlier deaths, section unknown**.
 If several deaths are missed between observations, automatic tracking places
 that batch under **Unattributed (missed saves)** rather than assuming they all
 happened in the last location. An explicit manual section/boss label applies
-to the batch instead. Unlabelled bosses appear as **Boss unspecified**, which
-does not imply that those deaths occurred outside a boss fight.
+to the batch instead. With no boss override, entries show just the section
+name. A boss name appears beside the section only when one was assigned.
 
 The history keeps a high-water mark of the game's numbered deaths, so retrying,
 restarting, or restoring an older save does not duplicate previously recorded

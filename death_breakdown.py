@@ -163,13 +163,16 @@ class DeathBreakdown:
             "**Section / boss**",
         ]
         rows = self.groups()
-        note = "\n\nAutomatic sections use the saved location. Boss names require a config override."
+        note = ""
         if self.current_count < self.high_water:
-            note += f"\nSave rollback detected; history retains deaths through {self.high_water}."
+            note = f"\n\nSave rollback detected; history retains deaths through {self.high_water}."
         if not rows:
             lines.append("No new deaths recorded yet.")
         for index, ((section, boss), total) in enumerate(rows):
-            row = f"• {_escape(section)} · {_escape(boss) if boss else 'Boss unspecified'}: **{total}**"
+            label = _escape(section)
+            if boss:
+                label += f" · {_escape(boss)}"
+            row = f"• {label}: **{total}**"
             # Reserve room for an aggregate of any omitted rows and the note.
             if limit is not None and len("\n".join(lines + [row])) + len(note) + 150 > limit:
                 remaining = rows[index:]
